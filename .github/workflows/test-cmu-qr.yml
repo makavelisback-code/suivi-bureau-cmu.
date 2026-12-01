@@ -202,6 +202,7 @@ jobs:
           assert(applyStart>=0&&applyEnd>applyStart,'Fonction apply QR introuvable');
           const els={
             'new-numero':{value:''},'cmu-qr-manual':{value:''},
+            'new-telephone':{value:''},
             'cmu-qr-official':{href:'',style:{display:'none'}},
             'cmu-qr-status':{textContent:''},
             'cmu-coverage-state':{textContent:'Ancien statut'},
@@ -210,9 +211,10 @@ jobs:
           };
           let stops=0;
           const apply=vm.runInNewContext(s.slice(applyStart,applyEnd)+';apply',
-            {parseCode,URL,encodeURIComponent,$:id=>els[id],status:t=>{els['cmu-qr-status'].textContent=t},stop:()=>stops++});
+            {parseCode,URL,encodeURIComponent,findAdherentByIdentity:({numero})=>numero==='Z8991E3303'?{telephone:'TEST-PHONE'}:null,$:id=>els[id],status:t=>{els['cmu-qr-status'].textContent=t},stop:()=>stops++});
           assert.strictEqual(apply('https://carte.sencsu.sn/?code=Z8991E3303'),true);
           assert.strictEqual(els['new-numero'].value,'Z8991E3303');
+          assert.strictEqual(els['new-telephone'].value,'TEST-PHONE');
           assert.strictEqual(els['cmu-coverage-state'].textContent,'Non vérifiée','Ancien statut de couverture conservé');
           assert.strictEqual(els['cmu-coverage-start'].textContent,'—','Ancien début de couverture conservé');
           assert.strictEqual(els['cmu-coverage-end'].textContent,'—','Ancienne fin de couverture conservée');
