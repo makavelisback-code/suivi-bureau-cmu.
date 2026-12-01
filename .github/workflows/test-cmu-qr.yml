@@ -211,7 +211,7 @@ jobs:
           };
           let stops=0;
           const apply=vm.runInNewContext(s.slice(applyStart,applyEnd)+';apply',
-            {parseCode,URL,encodeURIComponent,findAdherentByIdentity:({numero})=>numero==='Z8991E3303'?{telephone:'TEST-PHONE'}:null,$:id=>els[id],status:t=>{els['cmu-qr-status'].textContent=t},stop:()=>stops++});
+            {parseCode,URL,encodeURIComponent,findAdherentByIdentity:({numero})=>numero==='Z8991E3303'?{telephone:'TEST-PHONE'}:numero==='W2300Q7750'?{}:null,$:id=>els[id],status:t=>{els['cmu-qr-status'].textContent=t},stop:()=>stops++});
           assert.strictEqual(apply('https://carte.sencsu.sn/?code=Z8991E3303'),true);
           assert.strictEqual(els['new-numero'].value,'Z8991E3303');
           assert.strictEqual(els['new-telephone'].value,'TEST-PHONE');
@@ -225,6 +225,7 @@ jobs:
           assert.strictEqual(apply('https://evil.example/?code=CHANGED'),false);
           assert.strictEqual(els['new-numero'].value,previous,'QR invalide a changé le numéro');
           assert.strictEqual(stops,1,'QR invalide a interrompu la caméra');
+          assert.strictEqual(els['new-telephone'].value,'TEST-PHONE','QR invalide a modifié le téléphone');
           assert.strictEqual(els['cmu-qr-official'].href,
             'https://carte.sencsu.sn/?code=Z8991E3303','QR invalide a modifié le lien officiel');
           assert(els['cmu-qr-status'].textContent.includes('Code non reconnu'),'Erreur QR non signalée');
@@ -232,12 +233,15 @@ jobs:
           assert.strictEqual(els['cmu-qr-official'].href,
             'https://scancarte.sunucsu.sn/?code=AB123456','Domaine officiel du QR non conservé');
           assert.strictEqual(stops,2,'Arrêt caméra absent après seconde lecture');
+          assert.strictEqual(els['new-telephone'].value,'','Ancien téléphone conservé pour un nouvel adhérent');
           assert.strictEqual(apply('http://carte.sencsu.sn/?code=W2300Q7750',true),true);
           assert.strictEqual(els['new-numero'].value,'W2300Q7750');
+          assert.strictEqual(els['new-telephone'].value,'','Adhérent sans téléphone : champ non vide');
           assert.strictEqual(els['cmu-qr-official'].href,'https://carte.sencsu.sn/?code=W2300Q7750','Vérification HTTP non convertie en HTTPS');
           // La saisie manuelle doit être soumise aux mêmes règles que le QR.
           assert.strictEqual(apply('z8991e3303'),true,'Immatriculation manuelle valide refusée');
           assert.strictEqual(els['new-numero'].value,'Z8991E3303','Normalisation manuelle incorrecte');
+          assert.strictEqual(els['new-telephone'].value,'TEST-PHONE','Téléphone non retrouvé après saisie manuelle');
           assert.strictEqual(els['cmu-qr-official'].href,
             'https://carte.sencsu.sn/?code=Z8991E3303','Lien manuel incorrect');
           assert.strictEqual(apply('CSU/197780/1'),false,'Code assuré accepté comme immatriculation');
