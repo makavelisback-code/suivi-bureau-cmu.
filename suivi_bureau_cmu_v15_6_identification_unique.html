@@ -338,7 +338,7 @@ function renderPrestationChoices(){
   grid.innerHTML="";
   const childToParent={};
   Object.entries(PRESTATION_SUBGROUPS).forEach(([parent,children])=>children.forEach(c=>childToParent[c]=parent));
-  const topLevel=PRESTATIONS.filter(p=>!childToParent[p]).sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
+  const topLevel=[...new Set(PRESTATIONS)].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
   function addChoice(p,isSubgroup=false,parent=""){
     if(!PRESTATIONS.includes(p))return;
     const d=document.createElement("div");
@@ -352,9 +352,17 @@ function renderPrestationChoices(){
     });
     grid.appendChild(d);
   }
+  let previousLetter="";
   topLevel.forEach(p=>{
-    addChoice(p,false,"");
-    (PRESTATION_SUBGROUPS[p]||[]).forEach(c=>addChoice(c,true,p));
+    const letter=p.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").charAt(0).toUpperCase();
+    if(letter!==previousLetter){
+      const heading=document.createElement("div");
+      heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
+      heading.textContent=letter;
+      heading.style.cssText="grid-column:1/-1;flex:0 0 100%;box-sizing:border-box;width:100%;font-weight:700;font-size:18px;color:#0F6B5C;border-bottom:1px solid #d6dfdc;padding:10px 4px 5px;margin-top:5px";
+      grid.appendChild(heading);previousLetter=letter;
+    }
+    addChoice(p,false,childToParent[p]||"");
   });
   updateCareGuide();
 }
