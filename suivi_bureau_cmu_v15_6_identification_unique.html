@@ -141,7 +141,7 @@ dialog{border:0;border-radius:16px;padding:0;width:88%;max-width:380px}dialog::b
     </div>
   </div>
 </div>
-<div id="identity-card-panel" class="card" style="display:none;margin:12px 0;padding:12px"><strong>Pièce d’identité CEDEAO — Plan Sésame / Gratuité césarienne</strong><p class="meta">Photographiez ou importez la pièce, puis vérifiez les données extraites avant de les utiliser.</p><label class="btn-photo" for="identity-card-camera">Scanner la pièce</label> <label class="btn-photo" for="identity-card-file">Galerie</label><input id="identity-card-camera" type="file" accept="image/*" capture="environment" hidden><input id="identity-card-file" type="file" accept="image/*" hidden><p id="identity-card-status" class="ocr-status"></p><div id="identity-card-review" style="display:none"><p class="label">Prénoms</p><input id="identity-prenom" type="text"><p class="label">Nom</p><input id="identity-nom" type="text"><p class="label">Date de naissance</p><input id="identity-birth" type="date"><p class="label">Date d’expiration</p><input id="identity-expiry" type="date"><p id="identity-expiry-alert" style="font-weight:bold"></p><button type="button" class="btn-primary" id="identity-apply">Utiliser les prénoms et le nom vérifiés</button><p class="meta">La lecture de la pièce ne crée pas de passage. Les dates restent visibles pour contrôle et ne sont pas transmises automatiquement.</p></div></div><p class="label">Prénom(s)</p><input id="f-prenom" type="text" oninput="updateMonthlyStatus()" placeholder="Ex : Louise Anna"><p class="label">Nom</p><input id="f-nom" type="text" oninput="updateMonthlyStatus()" placeholder="Ex : Mbengue"><p class="label">N° Immatriculation</p><input id="f-numero" type="text" oninput="updateMonthlyStatus()" placeholder="Ex : I6220R2085"><p class="label">Téléphone <span style="font-weight:400">(facultatif)</span></p><input id="f-telephone" type="text" oninput="updateMonthlyStatus()" placeholder="77 123 45 67"><p class="label">Genre</p><div class="pill-group gender-group"><div class="pill" id="gender-f">F</div><div class="pill" id="gender-m">M</div></div><p class="label">Type d'assuré</p><div class="pill-group insurance-group"><div class="pill" id="insurance-classique">Classique (carte)</div><div class="pill" id="insurance-sesame">Plan Sésame</div><div class="pill" id="insurance-cec">CEC (Carte d’égalité des chances)</div></div><p class="err" id="err-profil">Choisissez le sexe F/M et le type d'assuré.</p><div id="cec-rate-box" style="display:none"><p class="label">Taux de prise en charge CEC (obligatoire)</p><select id="cec-rate"><option value="">Choisir le taux</option><option value="80">80 %</option><option value="100">100 %</option></select></div><p class="label" id="prescriber-label" style="display:none">Prénom et Nom du prescripteur</p><input id="f-prescriber" type="text" list="cmu-prescribers-list" style="display:none" placeholder="Nom du prescripteur"><datalist id="cmu-prescribers-list"></datalist><p class="err" id="err-identite">Renseignez au moins le nom et le prénom, ou le n° d'immatriculation.</p><div id="monthly-status" style="display:none"></div>
+<div id="identity-card-panel" class="card" style="display:none;margin:12px 0;padding:12px"><strong>Pièce d’identité CEDEAO — Plan Sésame / Gratuité césarienne</strong><p class="meta">Photographiez ou importez la pièce, puis vérifiez les données extraites avant de les utiliser.</p><label class="btn-photo" for="identity-card-camera">Scanner la pièce</label> <label class="btn-photo" for="identity-card-file">Galerie</label><input id="identity-card-camera" type="file" accept="image/*" capture="environment" hidden><input id="identity-card-file" type="file" accept="image/*" hidden><p id="identity-card-status" class="ocr-status"></p><div id="identity-card-review" style="display:none"><p class="label">Prénoms</p><input id="identity-prenom" type="text"><p class="label">Nom</p><input id="identity-nom" type="text"><p class="label">Date de naissance</p><input id="identity-birth" type="date"><p class="label">Date d’expiration</p><input id="identity-expiry" type="date"><p id="identity-expiry-alert" style="font-weight:bold"></p><button type="button" class="btn-primary" id="identity-apply">Utiliser les prénoms et le nom vérifiés</button><p class="meta">La lecture de la pièce ne crée pas de passage. Les dates restent visibles pour contrôle et ne sont pas transmises automatiquement.</p></div></div><p class="label">Prénom(s)</p><input id="f-prenom" type="text" oninput="updateMonthlyStatus()" placeholder="Ex : Louise Anna"><p class="label">Nom</p><input id="f-nom" type="text" oninput="updateMonthlyStatus()" placeholder="Ex : Mbengue"><p class="label">N° Immatriculation</p><input id="f-numero" type="text" oninput="refreshPassageIdentity();updateMonthlyStatus()" placeholder="Ex : I6220R2085"><p class="label">Date de naissance</p><input id="f-birth" type="date" oninput="refreshPassageAge()"><p class="label">Âge du patient</p><output id="f-age" aria-live="polite">Non renseigné</output><p class="label">Téléphone <span style="font-weight:400">(facultatif)</span></p><input id="f-telephone" type="text" oninput="updateMonthlyStatus()" placeholder="77 123 45 67"><p class="label">Genre</p><div class="pill-group gender-group"><div class="pill" id="gender-f">F</div><div class="pill" id="gender-m">M</div></div><p class="label">Type d'assuré</p><div class="pill-group insurance-group"><div class="pill" id="insurance-classique">Classique (carte)</div><div class="pill" id="insurance-sesame">Plan Sésame</div><div class="pill" id="insurance-cec">CEC (Carte d’égalité des chances)</div></div><p class="err" id="err-profil">Choisissez le sexe F/M et le type d'assuré.</p><div id="cec-rate-box" style="display:none"><p class="label">Taux de prise en charge CEC (obligatoire)</p><select id="cec-rate"><option value="">Choisir le taux</option><option value="80">80 %</option><option value="100">100 %</option></select></div><p class="label" id="prescriber-label" style="display:none">Prénom et Nom du prescripteur</p><input id="f-prescriber" type="text" list="cmu-prescribers-list" style="display:none" placeholder="Nom du prescripteur"><datalist id="cmu-prescribers-list"></datalist><p class="err" id="err-identite">Renseignez au moins le nom et le prénom, ou le n° d'immatriculation.</p><div id="monthly-status" style="display:none"></div>
 <p class="label">Type de passage</p><div class="pill-group"><div class="pill" id="pill-soins">Soins / Prestations</div><div class="pill" id="pill-pharma">Pharmacie</div></div>
 <div id="pharma-block" class="pharma-form">
   <p class="pharma-title">Bon de commande pharmacie</p>
@@ -181,7 +181,7 @@ dialog{border:0;border-radius:16px;padding:0;width:88%;max-width:380px}dialog::b
 <div class="photo-picker"><div class="photo-box" id="new-photo-box">Aucune photo</div><div><div class="btn-row"><label class="btn-photo" for="new-photo-input">Prendre une photo</label><label class="btn-photo" for="new-gallery-input">Galerie</label></div><p class="photo-hint">La photo sera conservée avec la fiche.</p></div></div>
 <input type="file" accept="image/*" capture="environment" id="new-photo-input" hidden><input type="file" accept="image/*" id="new-gallery-input" hidden>
 <div class="doc-reader" id="cmu-qr-module"><p class="doc-reader-title">Identification par QR code SunuCSU</p><p class="photo-hint">Le QR code renseigne uniquement le numéro d’immatriculation de la carte. Le QR code ne fournit que le numéro d’immatriculation. Vérifiez les autres champs sur SunuCSU avant de les saisir.</p><button type="button" class="btn-secondary" id="cmu-qr-start">📷 Scanner le QR code</button><video id="cmu-qr-video" autoplay playsinline muted style="display:none;width:100%;border-radius:10px;margin-top:8px"></video><button type="button" class="btn-secondary" id="cmu-qr-stop" style="display:none">Arrêter la caméra</button><p class="label" style="margin-top:10px">Coller le lien ou le code de la carte</p><input id="cmu-qr-manual" type="text" autocomplete="off" placeholder="Ex. Z8991E3303"><button type="button" class="btn-secondary" id="cmu-qr-apply">Utiliser ce numéro d’immatriculation</button><p id="cmu-qr-status" class="photo-hint" role="status"></p><div id="cmu-coverage-panel" role="status" aria-live="polite" style="margin-top:10px;padding:10px;border:1px solid #d6dfdc;border-radius:8px"><strong>Couverture : <span id="cmu-coverage-state">Non vérifiée</span></strong><p class="photo-hint" style="margin:6px 0">Début : <span id="cmu-coverage-start">—</span> · Fin : <span id="cmu-coverage-end">—</span></p><p class="photo-hint" style="margin:0">Le QR code seul ne confirme ni l’identité ni la validité. Consultez le portail officiel.</p></div><a id="cmu-qr-official" target="_blank" rel="noopener noreferrer" style="display:none;font-size:13px;color:#0F6B5C">Vérifier sur le portail officiel SunuCSU</a></div>
-<p class="label">Nom</p><input id="new-nom" type="text"><p class="label">Prénoms</p><input id="new-prenom" type="text"><p class="label">N° immatriculation</p><input id="new-numero" type="text"><p class="label">Date de naissance</p><input id="new-birth" type="date"><p class="label">Âge du patient</p><output id="new-age" aria-live="polite">Non renseigné</output><p class="photo-hint">Vérifiez le nom, les prénoms et la date de naissance sur SunuCSU. Le QR code renseigne uniquement le numéro d’immatriculation.</p><p class="label">Téléphone</p><input id="new-telephone" type="text"><p class="label">Genre</p><div class="pill-group gender-group"><div class="pill" id="new-gender-f">F</div><div class="pill" id="new-gender-m">M</div></div><p class="label">Type d'assuré</p><div class="pill-group insurance-group"><div class="pill" id="new-insurance-classique">Classique (carte)</div><div class="pill" id="new-insurance-sesame">Plan Sésame</div><div class="pill" id="new-insurance-cec">CEC (Carte d’égalité des chances)</div></div><p class="err" id="err-new-profile">Choisissez le sexe F/M et le type d'assuré.</p><p class="err" id="err-new-nom">Le prénom et le nom sont requis.</p><div class="adherent-save-actions"><button type="button" class="btn-primary" id="btn-confirm-add-adherent">Ajouter l'adhérent</button><button type="button" class="btn-secondary" id="btn-cancel-add-adherent">Annuler</button></div></div></dialog>
+<p class="label">Prénom</p><input id="new-prenom" type="text"><p class="label">Nom</p><input id="new-nom" type="text"><p class="label">N° immatriculation</p><input id="new-numero" type="text"><p class="label">Date de naissance</p><input id="new-birth" type="date"><p class="label">Âge du patient</p><output id="new-age" aria-live="polite">Non renseigné</output><p class="label">Téléphone</p><input id="new-telephone" type="text"><p class="label">Genre</p><div class="pill-group gender-group"><div class="pill" id="new-gender-f">F</div><div class="pill" id="new-gender-m">M</div></div><p class="label">Type d'assuré</p><div class="pill-group insurance-group"><div class="pill" id="new-insurance-classique">Classique (carte)</div><div class="pill" id="new-insurance-sesame">Plan Sésame</div><div class="pill" id="new-insurance-cec">CEC (Carte d’égalité des chances)</div></div><p class="err" id="err-new-profile">Choisissez le sexe F/M et le type d'assuré.</p><p class="err" id="err-new-nom">Le prénom et le nom sont requis.</p><div class="adherent-save-actions"><button type="button" class="btn-primary" id="btn-confirm-add-adherent">Ajouter l'adhérent</button><button type="button" class="btn-secondary" id="btn-cancel-add-adherent">Annuler</button></div></div></dialog>
 <dialog id="dlg-confirm"><div class="dialog-body"><h3>Confirmation</h3><p id="confirm-message"></p><div class="dialog-actions"><button class="btn-secondary" id="confirm-no">Annuler</button><button class="btn-primary" id="confirm-yes">Continuer</button></div></div></dialog>
 <dialog id="dlg-accounts"><div class="dialog-body"><h3>Comptes agents</h3><div id="accounts-list"></div><p class="label">Nouvel identifiant</p><input id="acc-id" type="text"><p class="label">Mot de passe</p><input id="acc-pass" type="password"><p class="err" id="err-acc">Identifiant et mot de passe requis ou déjà utilisé.</p><button class="btn-primary" id="btn-add-account">Ajouter ce compte</button><button class="btn-secondary" id="btn-close-accounts">Fermer</button></div></dialog>
 </div>
@@ -192,7 +192,7 @@ const DEFAULT_PRESTATIONS=[...new Set([
   "Bulletin d'examen radio","Cardiologie","Bulletin d'exploration cardiaque","Gynécologie","Kinésithérapie","Neurologie","ORL","Psychiatrie","SAU","Gastro-entérologie","Néphrologie",
   "Rhumatologie","Chirurgie générale","Médecine","Autre"
 ])].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
-const REQUIRED_PRESTATIONS=["Chirurgie cardiaque : prothèse valvulaire","Cardiologie interventionnelle","Pose de pacemaker","Coronarographie","Chirurgie plastique et esthétique","Ligature des trompes","Vasectomie","Traitement de l’infertilité / PMA","Radiothérapie","Pose de prothèse","Prothèse dentaire","Blanchiment dentaire","Orthodontie","Implant dentaire","Circoncision","Scanner (hors urgence)","Lunetterie","Consultation de tri","Planification familiale","Consultation prénatale","Consultation postnatale","Petite chirurgie","Césarienne","Échographie obstétricale","IRM","Scanner d’urgence","Prothèses et orthèses","Appareillage médical","Transport par ambulance","Mise en observation","Bilan préopératoire","Accouchement voie basse","Kinésithérapie","Bulletin d'exploration cardiaque","Bulletin d'exploration ophtalmologique","Dermatologie","Gynécologie","Neurologie","ORL"];
+const REQUIRED_PRESTATIONS=["Chirurgie cardiaque : prothèse valvulaire","Cardiologie interventionnelle","Pose de pacemaker","Coronarographie","Chirurgie plastique et esthétique","Ligature des trompes","Vasectomie","Traitement de l’infertilité / PMA","Radiothérapie","Pose de prothèse","Prothèse dentaire","Blanchiment dentaire","Orthodontie","Implant dentaire","Circoncision","Scanner (hors urgence)","Lunetterie","Consultation de tri","Planification familiale","Consultation prénatale","Consultation postnatale","Petite chirurgie","Césarienne","Échographie obstétricale","IRM","Scanner d’urgence","Prothèses et orthèses","Appareillage médical","Transport par ambulance","Mise en observation","Bilan préopératoire","Accouchement voie basse","Kinésithérapie","Bulletin d'exploration cardiaque","Bulletin d'exploration ophtalmologique","Dermatologie","Gynécologie","Neurologie","ORL","Services réanimation","Échographie doppler","Échographie cervicale","Échographie pelvienne","Échographie cervicale pelvienne","Fibroscopie simple","Fibroscopie sous anesthésie"];
 const PRESTATION_SUBGROUPS={
   "Cardiologie":["Bulletin d'exploration cardiaque"],
   "Optique":["Bulletin d'exploration ophtalmologique"]
@@ -250,7 +250,11 @@ function name(a){return [a.prenom,a.nom].filter(Boolean).join(" ")||"Sans nom"} 
 function toast(x,type="success"){let t=document.getElementById("toast");t.textContent=x;t.classList.remove("success","error");t.classList.add("show",type);clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show","success","error"),2200)}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function passageLocalDay(p){const d=new Date(p.date);if(Number.isNaN(d.getTime()))return String(p.date||"").slice(0,10);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-function persistPhoto(file,box){let r=new FileReader();r.onload=e=>{box.innerHTML="<img src='"+e.target.result+"'>";box.dataset.photo=e.target.result};r.readAsDataURL(file)}
+function rotateCardImage(source,angle=0){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),scale=Math.min(1,1800/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale);c.width=angle%180?h:w;c.height=angle%180?w:h;const ctx=c.getContext("2d");ctx.translate(c.width/2,c.height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);resolve(c.toDataURL("image/jpeg",.92))};img.onerror=reject;img.src=source})}
+function showCardPhoto(box,source){box.replaceChildren();const img=document.createElement("img");img.src=source;img.alt="Carte adhérent";img.style.objectFit="contain";box.appendChild(img);box.dataset.photo=source;}
+function persistPhoto(file,box){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{showCardPhoto(box,r.result);resolve(r.result)};r.onerror=reject;r.readAsDataURL(file)})}
+function addCardRotationControl(box){if(!box||document.getElementById(box.id+"-rotate"))return;const b=document.createElement("button");b.type="button";b.id=box.id+"-rotate";b.className="btn-photo";b.textContent="↻ Tourner la carte";b.onclick=async()=>{const source=box.dataset.photo;if(!source)return;try{const rotated=await rotateCardImage(source,90);if(box.dataset.photo===source)showCardPhoto(box,rotated)}catch(e){toast("Rotation impossible","error")}};box.after(b);}
+["passage-photo-box","new-photo-box"].forEach(id=>addCardRotationControl(document.getElementById(id)));
 function addLongPress(el,onLong,onTap){
   let timer=null,longDone=false,startX=0,startY=0;
   const cancel=()=>{if(timer){clearTimeout(timer);timer=null}el.classList.remove("longpress")};
@@ -282,6 +286,7 @@ function careRule(p){
  const regime=document.getElementById("care-regime")?.value||"contributif",level=document.getElementById("care-level")?.value||"eps";
  const n=p.toLowerCase();
  if(exactExclusionAct(p))return "excluded";
+ if(["Services réanimation","Échographie doppler","Échographie cervicale","Échographie pelvienne","Échographie cervicale pelvienne","Fibroscopie simple","Fibroscopie sous anesthésie"].includes(p))return "conditional";
  const consultation=/consultation|cardiologie|diabétologie|dermatologie|gynécologie|neurologie|orl|pédiatrie|pneumologie|néphrologie|rhumatologie|urologie|psychiatrie|gastro|médecine|odontologie|chirurgie générale|chirurgie pédiatrique|sau/.test(n);
  const maternity=/maternité|accouchement|prénatale|postnatale|planification|obstétricale/.test(n);
  const exam=/analyse|radio|exploration|échographie|scanner|irm|bilan préopératoire/.test(n);
@@ -337,7 +342,7 @@ function renderPrestationChoices(){
   grid.innerHTML="";
   const childToParent={};
   Object.entries(PRESTATION_SUBGROUPS).forEach(([parent,children])=>children.forEach(c=>childToParent[c]=parent));
-  const topLevel=PRESTATIONS.filter(p=>!childToParent[p]).sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
+  const topLevel=[...new Set(PRESTATIONS)].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
   function addChoice(p,isSubgroup=false,parent=""){
     if(!PRESTATIONS.includes(p))return;
     const d=document.createElement("div");
@@ -351,9 +356,17 @@ function renderPrestationChoices(){
     });
     grid.appendChild(d);
   }
+  let previousLetter="";
   topLevel.forEach(p=>{
-    addChoice(p,false,"");
-    (PRESTATION_SUBGROUPS[p]||[]).forEach(c=>addChoice(c,true,p));
+    const letter=p.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").charAt(0).toUpperCase();
+    if(letter!==previousLetter){
+      const heading=document.createElement("div");
+      heading.setAttribute("role","heading");heading.setAttribute("aria-level","3");
+      heading.textContent=letter;
+      heading.style.cssText="grid-column:1/-1;flex:0 0 100%;box-sizing:border-box;width:100%;font-weight:700;font-size:18px;color:#0F6B5C;border-bottom:1px solid #d6dfdc;padding:10px 4px 5px;margin-top:5px";
+      grid.appendChild(heading);previousLetter=letter;
+    }
+    addChoice(p,false,childToParent[p]||"");
   });
   updateCareGuide();
 }
@@ -522,8 +535,8 @@ function savePassage(){
   if(!a){
     if(!numero){toast("N° d’immatriculation requis pour identifier un nouveau patient","error");return}
     if(!confirmCloseRegistration(numero,prenom,nom)){document.getElementById("f-numero").focus();return}
-    a={id:Date.now().toString(36),prenom,nom,numero,telephone,gender,insuranceType};adherents.push(a)
-  }else{Object.assign(a,{prenom:prenom||a.prenom,nom:nom||a.nom,telephone:telephone||a.telephone,gender:gender||a.gender,insuranceType:insuranceType||a.insuranceType})}
+    a={id:Date.now().toString(36),prenom,nom,numero,telephone,birthDate:f("f-birth"),gender,insuranceType};adherents.push(a)
+  }else{Object.assign(a,{prenom:prenom||a.prenom,nom:nom||a.nom,telephone:telephone||a.telephone,birthDate:f("f-birth")||a.birthDate||"",gender:gender||a.gender,insuranceType:insuranceType||a.insuranceType})}
   const prior=monthlyPassagesFor(a),same=prior.filter(p=>p.category===category);
   if(same.length){const last=same[same.length-1];const type=category==="pharmacie"?"la pharmacie":"les prestations";if(!confirm(`ATTENTION : ${name(a)} est déjà passé(e) pour ${type} ce mois-ci, le ${formatDate(last.date)}.\n\nRègle du bureau : 1 passage prestations et 1 passage pharmacie par mois.\n\nVoulez-vous enregistrer malgré tout ce nouveau passage ?`)){updateMonthlyStatus();return}}
   const currentPhoto=document.getElementById("passage-photo-box").dataset.photo||"";if(currentPhoto)a.photo=currentPhoto;
@@ -534,7 +547,7 @@ function savePassage(){
     pharmacy={bonNumero:f("bon-numero"),dateEmission:document.getElementById("bon-date").value||today(),pharmacie:canonicalPharmacy(f("bon-pharmacie")),structureSante:((activeEstablishmentId==="4cf8e0d2-986b-461f-8cfa-c26b5c7fcfb5"?"CENTRE DE SANTÉ KEUR MAME EL HADJI":activeEstablishmentId==="68868eed-6abb-4fd8-bcef-1e08e781c1c8"?"Centre de Santé du 10e arrondissement de Thiès – Dr Mamadou Bathily":"EPS1 MBOUR")),age:Number(document.getElementById("bon-age").value||0)||null,circuit:pharmacyCircuit,tauxPEC:Math.round(rate*100),medicaments:meds,totalGeneral:total,montantPatient:Math.round(total*(1-rate)),montantTiersPayant:Math.round(total*rate)};
   }
   passages.push({id:Date.now().toString(36),adherentId:a.id,date:new Date().toISOString(),agent:currentAgent,category,gender:gender||a.gender||"",insuranceType:insuranceType||a.insuranceType||"",coverageRate:cecRate,careRegime:document.getElementById("care-regime").value,careLevel:document.getElementById("care-level").value,prescriber:category==="pharmacie"?prescriber:"",pharmacy,prestations:category==="soins"?[...new Set([...selected])]:[],complementaryActs:category==="soins"?[...complementarySelected]:[]});if(!save()){toast("⚠️ Passage non sauvegardé. Libérez de l’espace sans effacer les données du site.","error");return}
-  ["f-prenom","f-nom","f-numero","f-telephone","f-prescriber"].forEach(x=>document.getElementById(x).value="");selected.clear();complementarySelected.clear();gender=null;insuranceType=null;document.getElementById("cec-rate").value="";document.getElementById("cec-rate-box").style.display="none";document.querySelectorAll("#gender-f,#gender-m").forEach(x=>x.classList.remove("active-soins","active-pharma"));document.querySelectorAll("#insurance-classique,#insurance-sesame,#insurance-cec").forEach(x=>x.classList.remove("active-insurance"));document.querySelectorAll(".cb-chip").forEach(x=>x.classList.remove("selected"));resetPharmaForm();selectCat(null);document.getElementById("passage-photo-box").textContent="Aucune photo";document.getElementById("passage-photo-box").dataset.photo="";document.getElementById("ocr-status").textContent="";document.getElementById("cmu-doc-status").textContent="";document.getElementById("cmu-doc-result").classList.remove("show");document.getElementById("cmu-doc-result").innerHTML="";document.getElementById("guarantee-doc-form")?.classList.remove("show");document.getElementById("bon-doc-form")?.classList.remove("show");document.getElementById("monthly-status").style.display="none";toast("✓ Passage enregistré avec succès");render()
+  ["f-prenom","f-nom","f-numero","f-telephone","f-prescriber","f-birth"].forEach(x=>document.getElementById(x).value="");refreshPassageAge();selected.clear();complementarySelected.clear();gender=null;insuranceType=null;document.getElementById("cec-rate").value="";document.getElementById("cec-rate-box").style.display="none";document.querySelectorAll("#gender-f,#gender-m").forEach(x=>x.classList.remove("active-soins","active-pharma"));document.querySelectorAll("#insurance-classique,#insurance-sesame,#insurance-cec").forEach(x=>x.classList.remove("active-insurance"));document.querySelectorAll(".cb-chip").forEach(x=>x.classList.remove("selected"));resetPharmaForm();selectCat(null);document.getElementById("passage-photo-box").textContent="Aucune photo";document.getElementById("passage-photo-box").dataset.photo="";document.getElementById("ocr-status").textContent="";document.getElementById("cmu-doc-status").textContent="";document.getElementById("cmu-doc-result").classList.remove("show");document.getElementById("cmu-doc-result").innerHTML="";document.getElementById("guarantee-doc-form")?.classList.remove("show");document.getElementById("bon-doc-form")?.classList.remove("show");document.getElementById("monthly-status").style.display="none";toast("✓ Passage enregistré avec succès");render()
 }
 
 function f(id){return document.getElementById(id).value.trim()}function show(id){document.getElementById(id).style.display="block";setTimeout(()=>document.getElementById(id).style.display="none",3000)}
@@ -683,7 +696,7 @@ function findPrestationFromDocument(value){
 function applyCmuDocument(fields){
   if(fields.prenom)document.getElementById("f-prenom").value=fields.prenom;
   if(fields.nom)document.getElementById("f-nom").value=fields.nom;
-  if(fields.numero)document.getElementById("f-numero").value=fields.numero;
+  if(fields.numero){document.getElementById("f-numero").value=fields.numero;refreshPassageIdentity();}
   if(fields.gender)selectGender(fields.gender);
   if(fields.insuranceType)selectInsurance(fields.insuranceType);
 
@@ -841,7 +854,7 @@ document.getElementById("btn-lg-apply").onclick=()=>{
   const file=e.target.files[0];if(file)await runDocumentOCR(file);e.target.value="";
 }));
 
-async function runCardOCR(file,statusEl,onResult){
+async function runCardOCR(file,statusEl,onResult,box,source){
   if(!file)return;
   statusEl.textContent="Optimisation de la photo…";
   try{
@@ -867,6 +880,20 @@ async function runCardOCR(file,statusEl,onResult){
       const candidates=results.map(parseCardFields).sort((x,y)=>scoreFields(y)-scoreFields(x));
       best=candidates[0]||best;
     }
+    if(source&&!(best.numero&&best.nom&&best.prenom)){
+      let bestScore=scoreFields(best),bestPhoto=source;
+      for(const angle of [90,270,180]){
+        statusEl.textContent="Redressement de la carte…";
+        const rotated=await rotateCardImage(source,angle);
+        const rr=await Tesseract.recognize(rotated,"fra",{config:{tessedit_pageseg_mode:"6"}});
+        const candidate=parseCardFields(rr.data.text||"");
+        results.push(rr.data.text||"");
+        if(scoreFields(candidate)>bestScore){best=candidate;bestScore=scoreFields(candidate);bestPhoto=rotated;}
+        if(best.numero&&best.nom&&best.prenom)break;
+      }
+      if(box&&box.dataset.photo===source&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
+    }
+    if(box&&box.dataset.photo!==source&&box.dataset.photo!==undefined&&!(best.numero&&best.nom&&best.prenom)){statusEl.textContent="Vérifiez la carte.";return;}
     onResult(best,results);
     statusEl.textContent=(best.nom||best.prenom||best.numero)?"✓ Carte lue. Vérifiez les informations.":"Carte non reconnue. Rapprochez et cadrez bien la carte.";
   }catch(e){console.error("OCR carte",e);statusEl.textContent="Lecture automatique indisponible. Vérifiez la connexion puis réessayez.";toast("OCR indisponible : réessayez après actualisation","error");}
@@ -953,10 +980,24 @@ function extractNameValue(value,type){
 }
 
 function cleanName(s){return String(s||"").replace(/^[^A-ZÀ-ÖØ-Ý]+/i,"").replace(/\s+/g," ").replace(/[^A-ZÀ-ÖØ-Ý' -]+$/i,"").trim()}
+function refreshPassageAge(){
+ const birth=document.getElementById("f-birth").value;
+ const out=document.getElementById("f-age");
+ const now=new Date(),[y,m,d]=birth.split("-").map(Number),check=new Date(y,m-1,d);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d||check>now){out.textContent="Non renseigné";return}
+ let age=now.getFullYear()-y;if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))age--;
+ out.textContent=age+" an"+(age>1?"s":"");
+}
+function refreshPassageIdentity(){
+ const a=findAdherentByIdentity({numero:f("f-numero")});
+ document.getElementById("f-telephone").value=a?.telephone||"";
+ document.getElementById("f-birth").value=a?.birthDate||"";
+ refreshPassageAge();
+}
 function fillPassageFields(fields){
   if(fields.prenom)document.getElementById("f-prenom").value=fields.prenom;
   if(fields.nom)document.getElementById("f-nom").value=fields.nom;
-  if(fields.numero)document.getElementById("f-numero").value=fields.numero;
+  if(fields.numero){document.getElementById("f-numero").value=fields.numero;refreshPassageIdentity();}
   updateMonthlyStatus();
 }
 function fillAdherentFields(fields){
@@ -964,14 +1005,14 @@ function fillAdherentFields(fields){
   if(fields.nom)document.getElementById("new-nom").value=fields.nom;
   if(fields.numero)document.getElementById("new-numero").value=fields.numero;
 }
-async function processCardPhoto(file){if(!file)return;persistPhoto(file,document.getElementById("passage-photo-box"));await runCardOCR(file,document.getElementById("ocr-status"),fillPassageFields)}
+async function processCardPhoto(file){if(!file)return;const box=document.getElementById("passage-photo-box");const source=await persistPhoto(file,box);await runCardOCR(file,document.getElementById("ocr-status"),fillPassageFields,box,source)}
 ["passage-photo-input","passage-gallery-input"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{processCardPhoto(e.target.files[0]);e.target.value=""}));
 
 ["new-photo-input","new-gallery-input"].forEach(id=>document.getElementById(id).addEventListener("change",async e=>{
   const file=e.target.files[0];if(!file)return;
-  const box=document.getElementById("new-photo-box");persistPhoto(file,box);
+  const box=document.getElementById("new-photo-box");const source=await persistPhoto(file,box);
   let status=document.getElementById("new-ocr-status");if(!status){status=document.createElement("p");status.id="new-ocr-status";status.className="ocr-status";box.parentElement.parentElement.after(status)}
-  await runCardOCR(file,status,fillAdherentFields);e.target.value="";
+  await runCardOCR(file,status,fillAdherentFields,box,source);e.target.value="";
 }));
 let editingAdherentId=null;
 function refreshNewAge(){
@@ -1036,9 +1077,9 @@ function editAdherent(id){
   document.getElementById("new-prenom").value=a.prenom||"";
   document.getElementById("new-nom").value=a.nom||"";
   document.getElementById("new-numero").value=a.numero||"";
+  document.getElementById("new-telephone").value=a.telephone||"";
   document.getElementById("new-birth").value=a.birthDate||"";
   refreshNewAge();
-  document.getElementById("new-telephone").value=a.telephone||"";
   selectNewGender(a.gender||null);selectNewInsurance(a.insuranceType||null);
   const b=document.getElementById("new-photo-box");
   if(a.photo){b.innerHTML=`<img src="${a.photo}" alt="Photo adhérent">`;b.dataset.photo=a.photo}else{b.textContent="Aucune photo";b.dataset.photo=""}
@@ -1061,8 +1102,6 @@ document.getElementById("btn-confirm-add-adherent").onclick=()=>{
   const ng=document.getElementById("new-gender-f").dataset.selected?"F":document.getElementById("new-gender-m").dataset.selected?"M":"";
   const ni=document.getElementById("new-insurance-classique").dataset.selected?"Classique":document.getElementById("new-insurance-sesame").dataset.selected?"Plan Sésame":document.getElementById("new-insurance-cec").dataset.selected?"CEC":"";
   if(!ng||!ni){show("err-new-profile");toast((editingAdherentId?"Mise à jour impossible":"Ajout impossible")+" : F/M et type d’assuré requis","error");return}
-  const birthDate=f("new-birth");
-  if(birthDate && (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(Date.parse(birthDate)) || new Date(birthDate).toISOString().slice(0,10)!==birthDate || birthDate>new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Dakar"}))){toast("Date de naissance invalide ou future","error");document.getElementById("new-birth").focus();return}
   const enteredNumero=f("new-numero");
   if(!enteredNumero){toast("N° d’immatriculation requis pour identifier le patient","error");document.getElementById("new-numero").focus();return}
   const sameNumero=adherents.find(x=>normNumero(x.numero)===normNumero(enteredNumero)&&x.id!==editingAdherentId);
@@ -1073,7 +1112,6 @@ document.getElementById("btn-confirm-add-adherent").onclick=()=>{
     const a=adherents.find(x=>x.id===editingAdherentId);if(!a)return;
     Object.assign(a,{prenom:p,nom:n,numero:f("new-numero"),telephone:f("new-telephone"),birthDate:f("new-birth"),gender:ng,insuranceType:ni,photo});
     const updatedId=editingAdherentId;
-    if(typeof PENDING_A_KEY!=="undefined"){const pending=pendingSet(PENDING_A_KEY);pending.add(String(updatedId));savePending(PENDING_A_KEY,pending)}
     save();document.getElementById("dlg-add-adherent").close();
     const os=document.getElementById("new-ocr-status");if(os)os.remove();
     editingAdherentId=null;
@@ -1082,7 +1120,6 @@ document.getElementById("btn-confirm-add-adherent").onclick=()=>{
   }else{
     const newId=Date.now().toString(36);
     adherents.push({id:newId,prenom:p,nom:n,numero:f("new-numero"),telephone:f("new-telephone"),birthDate:f("new-birth"),gender:ng,insuranceType:ni,photo});
-    if(typeof PENDING_A_KEY!=="undefined"){const pending=pendingSet(PENDING_A_KEY);pending.add(String(newId));savePending(PENDING_A_KEY,pending)}
     save();document.getElementById("dlg-add-adherent").close();loadAdherentToPassage(newId);
     resetAdherentDialog();
     const os=document.getElementById("new-ocr-status");if(os)os.remove();
@@ -1615,36 +1652,27 @@ function mergeById(remote,local,pending){
 }
 async function cloudPush(forceAll=false){
  if(!activeEstablishmentId)return;if(cloudBusy){cloudPushQueued=true;return} cloudBusy=true;
- const pushEstablishmentId=activeEstablishmentId, pushScope=localStorage.getItem("cmu_tenant_scope");
  try{
   const {data:{user}}=await cloud.auth.getUser(); if(!user)return;
-  if(activeEstablishmentId!==pushEstablishmentId||localStorage.getItem("cmu_tenant_scope")!==pushScope)return;
   const s=localSnapshot(),pa=pendingSet(PENDING_A_KEY),pp=pendingSet(PENDING_P_KEY);
   const adherentsToPush=forceAll?s.a:s.a.filter(x=>pa.has(String(x.id)));
   if(adherentsToPush.length){
-   const rows=adherentsToPush.map(x=>({legacy_id:String(x.id),first_name:x.prenom||"",last_name:x.nom||"",registration_number:x.numero||("LOCAL-"+x.id),phone:x.telephone||null,birth_date:x.birthDate||null,gender:x.gender||null,insurance_type:(x.insuranceType||"").toLowerCase().includes("sésame")||(x.insuranceType||"").toLowerCase().includes("sesame")?"plan_sesame":x.insuranceType==="CEC"?"cec":"classique",created_by:user.id,establishment_id:pushEstablishmentId}));
+   const rows=adherentsToPush.map(x=>({legacy_id:String(x.id),first_name:x.prenom||"",last_name:x.nom||"",registration_number:x.numero||("LOCAL-"+x.id),phone:x.telephone||null,...(x.birthDate?{birth_date:x.birthDate}:{}),gender:x.gender||null,insurance_type:(x.insuranceType||"").toLowerCase().includes("sésame")||(x.insuranceType||"").toLowerCase().includes("sesame")?"plan_sesame":x.insuranceType==="CEC"?"cec":"classique",created_by:user.id,establishment_id:activeEstablishmentId}));
    const r=await cloud.from("adherents").upsert(rows,{onConflict:"legacy_id"}); if(r.error)throw r.error;
   }
-  if(activeEstablishmentId!==pushEstablishmentId||localStorage.getItem("cmu_tenant_scope")!==pushScope)return;
-  const ar=await cloud.from("adherents").select("id,legacy_id").eq("establishment_id",pushEstablishmentId); if(ar.error)throw ar.error;
-  if(activeEstablishmentId!==pushEstablishmentId||localStorage.getItem("cmu_tenant_scope")!==pushScope)return;
+  const ar=await cloud.from("adherents").select("id,legacy_id").eq("establishment_id",activeEstablishmentId); if(ar.error)throw ar.error;
   const ids=new Map(ar.data.map(x=>[String(x.legacy_id),x.id]));
-  const requestedPassages=forceAll?s.p:s.p.filter(x=>pp.has(String(x.id)));
-  const passagesToPush=requestedPassages.filter(x=>ids.has(String(x.adherentId)));
-  const blockedPassages=requestedPassages.length-passagesToPush.length;
+  const passagesToPush=(forceAll?s.p:s.p.filter(x=>pp.has(String(x.id)))).filter(x=>ids.has(String(x.adherentId)));
   if(passagesToPush.length){
-   const rows=passagesToPush.map(x=>({legacy_id:String(x.id),adherent_legacy_id:String(x.adherentId),adherent_id:ids.get(String(x.adherentId)),passage_type:x.category==="pharmacie"?"pharmacie":"prestation",prestation:(x.prestations||[]).join(", ")||null,prescriber:x.prescriber||null,pharmacy_name:x.pharmacy?.pharmacie||null,health_structure:x.pharmacy?.structureSante||null,coverage_rate:x.pharmacy?.tauxPEC||null,voucher_number:x.pharmacy?.bonNumero||null,issued_on:x.pharmacy?.dateEmission||null,pharmacy_details:{...x.pharmacy,prestations:x.prestations||[],complementaryActs:x.complementaryActs||[],gender:x.gender,insuranceType:x.insuranceType,agent:x.agent,date:x.date},created_by:user.id,establishment_id:pushEstablishmentId,created_at:x.date||new Date().toISOString()}));
+   const rows=passagesToPush.map(x=>({legacy_id:String(x.id),adherent_legacy_id:String(x.adherentId),adherent_id:ids.get(String(x.adherentId)),passage_type:x.category==="pharmacie"?"pharmacie":"prestation",prestation:(x.prestations||[]).join(", ")||null,prescriber:x.prescriber||null,pharmacy_name:x.pharmacy?.pharmacie||null,health_structure:x.pharmacy?.structureSante||null,coverage_rate:x.pharmacy?.tauxPEC||null,voucher_number:x.pharmacy?.bonNumero||null,issued_on:x.pharmacy?.dateEmission||null,pharmacy_details:{...x.pharmacy,prestations:x.prestations||[],complementaryActs:x.complementaryActs||[],gender:x.gender,insuranceType:x.insuranceType,agent:x.agent,date:x.date},created_by:user.id,establishment_id:activeEstablishmentId,created_at:x.date||new Date().toISOString()}));
    const r=await cloud.from("passages").upsert(rows,{onConflict:"legacy_id"}); if(r.error)throw r.error;
   }
-  if(activeEstablishmentId!==pushEstablishmentId||localStorage.getItem("cmu_tenant_scope")!==pushScope)return;
-  // Ne jamais acquitter une modification locale arrivée pendant la requête réseau.
-  const latest=localSnapshot(),latestA=new Map(latest.a.map(x=>[String(x.id),JSON.stringify(x)])),latestP=new Map(latest.p.map(x=>[String(x.id),JSON.stringify(x)]));
-  const pendingA=pendingSet(PENDING_A_KEY),pendingP=pendingSet(PENDING_P_KEY);
-  adherentsToPush.forEach(x=>{if(latestA.get(String(x.id))===JSON.stringify(x))pendingA.delete(String(x.id));else cloudPushQueued=true});
-  passagesToPush.forEach(x=>{if(latestP.get(String(x.id))===JSON.stringify(x))pendingP.delete(String(x.id));else cloudPushQueued=true});
-  savePending(PENDING_A_KEY,pendingA);savePending(PENDING_P_KEY,pendingP);
-  cloudState(blockedPassages?blockedPassages+" passage(s) en attente : adhérent introuvable sur le serveur":pendingA.size||pendingP.size?"Modifications locales en attente":"Synchronisé ✓",blockedPassages?12000:3500);
- }catch(e){const duplicate=e?.code==="23505"||/duplicate|unique/i.test(e?.message||"");const pendingCount=pendingSet(PENDING_A_KEY).size+pendingSet(PENDING_P_KEY).size;cloudState((duplicate?cloudErrorText("Doublon Supabase",e):cloudErrorText("Erreur envoi Supabase",e))+" — "+pendingCount+" modification(s) locale(s) à synchroniser",30000);}
+  if(forceAll){pa.clear();pp.clear()}else{
+   adherentsToPush.forEach(x=>pa.delete(String(x.id)));
+   passagesToPush.forEach(x=>pp.delete(String(x.id)));
+  }
+  savePending(PENDING_A_KEY,pa);savePending(PENDING_P_KEY,pp);cloudState("Synchronisé ✓");
+ }catch(e){const duplicate=e?.code==="23505"||/duplicate|unique/i.test(e?.message||"");cloudState(duplicate?cloudErrorText("Doublon Supabase",e):cloudErrorText("Erreur envoi Supabase",e),12000);}
  finally{cloudBusy=false;if(cloudPushQueued){cloudPushQueued=false;setTimeout(cloudPush,80)}else if(cloudPullQueued){cloudPullQueued=false;setTimeout(cloudPull,120)}}
 }
 async function fetchAllCloudRows(table){
@@ -1661,12 +1689,10 @@ async function fetchAllCloudRows(table){
 }
 async function cloudPull(){
  if(!activeEstablishmentId)return;
- const requestedEstablishmentId=activeEstablishmentId;
  if(cloudBusy){cloudPullQueued=true;return} cloudBusy=true;
  try{
   const old=localSnapshot(),pa=pendingSet(PENDING_A_KEY),pp=pendingSet(PENDING_P_KEY);
   const [allAdherents,allPassages]=await Promise.all([fetchAllCloudRows("adherents"),fetchAllCloudRows("passages")]);
-  if(activeEstablishmentId!==requestedEstablishmentId)return; // Une autre session/établissement a été sélectionné pendant la requête.
   const ra={data:allAdherents},rp={data:allPassages};
   const photos=new Map(old.a.map(x=>[String(x.id),x.photo]));
   const remoteA=ra.data.map(x=>({id:x.legacy_id||x.id,prenom:x.first_name,nom:x.last_name,numero:(x.registration_number||"").startsWith("LOCAL-")?"":x.registration_number,telephone:x.phone||"",birthDate:x.birth_date||"",gender:x.gender||"",insuranceType:x.insurance_type==="plan_sesame"?"Plan Sésame":x.insurance_type==="cec"?"CEC":"Classique",photo:photos.get(String(x.legacy_id||x.id))||""}));
@@ -1692,9 +1718,6 @@ async function cloudStart(session){
  const count=countRes.count;const s=localSnapshot();await cloudPull();
  if(!cloudSubscribed){cloudSubscribed=true;cloud.channel("cmu-live").on("postgres_changes",{event:"*",schema:"public",table:"adherents"},()=>{cloudPullQueued=true;setTimeout(()=>{if(!cloudBusy){cloudPullQueued=false;cloudPull()}},450)}).on("postgres_changes",{event:"*",schema:"public",table:"passages"},()=>{cloudPullQueued=true;setTimeout(()=>{if(!cloudBusy){cloudPullQueued=false;cloudPull()}},450)}).subscribe()}
 }
-// Reprendre automatiquement les écritures locales après une coupure réseau.
-window.addEventListener("online",()=>{if(activeEstablishmentId&&(pendingSet(PENDING_A_KEY).size||pendingSet(PENDING_P_KEY).size))setTimeout(()=>cloudPush(),250)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeEstablishmentId&&navigator.onLine&&(pendingSet(PENDING_A_KEY).size||pendingSet(PENDING_P_KEY).size))setTimeout(()=>cloudPush(),250)});
 const localSave=save; save=function(){const before=localSnapshot();const ok=localSave();if(ok===false)return false;const after=localSnapshot();markPendingDiff(before,after);setTimeout(cloudPush,100);return true};
 const localDeleteAdherent=deleteAdherent;
 deleteAdherent=async function(id){
