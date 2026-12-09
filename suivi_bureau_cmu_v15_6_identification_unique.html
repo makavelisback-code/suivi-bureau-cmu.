@@ -900,7 +900,7 @@ async function runCardOCR(file,statusEl,onResult,box,source){
       if(box&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
     }
     onResult(best,results);
-    statusEl.textContent=(best.nom||best.prenom||best.numero)?"✓ Carte lue. Vérifiez les informations.":"Carte non reconnue. Rapprochez et cadrez bien la carte.";
+    statusEl.textContent=best.numero?"✓ Carte lue. Vérifiez les informations.":(best.nom||best.prenom)?"Identité partiellement lue : numéro d’immatriculation non reconnu. Vérifiez la carte et saisissez le numéro.":"Carte non reconnue. Rapprochez et cadrez bien la carte.";
   }catch(e){console.error("OCR carte",e);statusEl.textContent="Lecture automatique indisponible. Vérifiez la connexion puis réessayez.";toast("OCR indisponible : réessayez après actualisation","error");}
 }
 function scoreFields(x){return (x.nom?4:0)+(x.prenom?6:0)+(x.numero?7:0)+(x.date?1:0)+(x.prenom&&/\s/.test(x.prenom)?2:0)}
@@ -927,6 +927,18 @@ function fixNumberOCR(s){
  const corrected=Array.from(raw,(c,i)=>i===0||i===5?(letters[c]||c):(digits[c]||c)).join("");
  return /^[A-Z][0-9]{4}[A-Z][0-9]{4}$/.test(corrected)?corrected:"";
 }
+function extractCardRegistration(value){
+ const text=String(value||"").toUpperCase().replace(/\|/g,"I");
+ const exact=new Set(), corrected=new Set();
+ for(const m of text.matchAll(/(?:^|[^A-Z0-9])([A-Z0-9](?:[ \t._-]*[A-Z0-9]){9})(?![A-Z0-9])/g)){
+   const raw=m[1].replace(/[ \t._-]/g,"");
+   if((raw.match(/[0-9]/g)||[]).length<5)continue;
+   const code=fixNumberOCR(raw);
+   if(code)(raw===code?exact:corrected).add(code);
+ }
+ const candidates=new Set([...exact,...corrected]);
+ return candidates.size===1?[...candidates][0]:"";
+}
 function parseCardFields(raw){
   const text=cleanOCR(raw), lines=text.split(/\n+/).map(normalizeOcrLine).filter(Boolean);
   let nom="",prenom="",numero="",date="";
@@ -941,20 +953,21 @@ function parseCardFields(raw){
     const l=lines[i]; let m;
     if(!nom && (m=l.match(labelNom))) nom=extractNameValue(m[1],"nom");
     if(!prenom && (m=l.match(labelPre))) prenom=extractNameValue(m[1],"prenom");
-    if(!numero && (m=l.match(labelNum))) numero=fixNumberOCR(m[1]);
+    if(!numero && (m=l.match(labelNum))) numero=extractCardRegistration(m[1]);
     if(!date){m=l.match(/(?:carte\s+)?[ée]mise\s*le\s*[:\-]?\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/i);if(m)date=m[1]}
 
     if(!nom && /^(?:NOM|N0M)\s*[:\-]?$/i.test(l) && lines[i+1]) nom=extractNameValue(lines[i+1],"nom");
     if(!prenom && /^(?:PR[ÉE]NOM(?:\(S\))?|PRENOM(?:\(S\))?|PREN0M(?:\(S\))?)\s*[:\-]?$/i.test(l) && lines[i+1]) prenom=extractNameValue(lines[i+1],"prenom");
-    if(!numero && /IMMATRICULATION/i.test(l)){let x=l.replace(/.*IMMATRICULATION\s*[:\-]?/i,"");if(x)numero=fixNumberOCR(x);else if(lines[i+1])numero=fixNumberOCR(lines[i+1]);}
+    if(!numero && /IMMATRICULATION/i.test(l)){let x=l.replace(/.*IMMATRICULATION\s*[:\-]?/i,"");numero=extractCardRegistration(x);if(!numero&&lines[i+1])numero=extractCardRegistration(lines[i+1]);}
   }
 
   // Fallback sur le texte aplati, mais avec extraction stricte entre les libellés.
   const flat=lines.join(" ");
   if(!nom){let m=flat.match(/(?:NOM|N0M)\s*[:\-]?\s*(.*?)(?=\s+(?:PR[ÉE]NOM|PRENOM|PREN0M|N[°ºO0]?\s*IMMATRICULATION)\b|$)/i);if(m)nom=extractNameValue(m[1],"nom")}
   if(!prenom){let m=flat.match(/(?:PR[ÉE]NOM(?:\(S\))?|PRENOM(?:\(S\))?|PREN0M(?:\(S\))?)\s*[:\-]?\s*(.*?)(?=\s+(?:N[°ºO0]?\s*IMMATRICULATION)\b|$)/i);if(m)prenom=extractNameValue(m[1],"prenom")}
-  if(!numero){let m=flat.match(/IMMATRICULATION\s*[:\-]?\s*([A-Z0-9][A-Z0-9 ._-]{5,24})/i);if(m)numero=fixNumberOCR(m[1])}
+  if(!numero){let m=flat.match(/IMMATRICULATION\s*[:\-]?\s*([A-Z0-9][A-Z0-9 ._-]{5,24})/i);if(m)numero=extractCardRegistration(m[1])}
 
+  if(!numero)numero=extractCardRegistration(lines.join("\n"));
   return {nom,prenom,numero,date,raw:text}
 }
 
