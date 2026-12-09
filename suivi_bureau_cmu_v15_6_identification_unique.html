@@ -915,15 +915,12 @@ function registrationVariants(raw){
   return vars;
 }
 function fixNumberOCR(s){
-  const raw=String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!raw)return"";
-  const vars=registrationVariants(raw);
-  // Priorité absolue à une immatriculation déjà connue : corrige automatiquement
-  // les confusions visuelles I/1/L, 5/S et O/0 sans inventer un nouveau dossier.
-  const exactKnown=vars.map(v=>adherents.find(a=>normNumero(a.numero)===v)).find(Boolean);
-  if(exactKnown)return normNumero(exactKnown.numero);
-  // Sans dossier connu, conserver la lecture brute : l'utilisateur la vérifie,
-  // et l'alerte de proximité protège contre une création erronée.
-  return raw;
+ const raw=String(s||"").trim().toUpperCase().replace(/[\s._-]/g,"");
+ if(raw.length!==10)return "";
+ const digits={O:"0",I:"1",L:"1",S:"5",B:"8",Z:"2",G:"6"};
+ const letters={"0":"O","2":"Z","5":"S","8":"B","6":"G"};
+ const corrected=Array.from(raw,(c,i)=>i===0||i===5?(letters[c]||c):(digits[c]||c)).join("");
+ return /^[A-Z][0-9]{4}[A-Z][0-9]{4}$/.test(corrected)?corrected:"";
 }
 function parseCardFields(raw){
   const text=cleanOCR(raw), lines=text.split(/\n+/).map(normalizeOcrLine).filter(Boolean);
@@ -1784,12 +1781,12 @@ cloud.auth.getSession().then(({data})=>{if(data.session&&!cmuPasswordSetupPendin
  let stream=null,active=false;
  function parseCode(raw){
   const value=String(raw||"").trim();
-  if(/^[A-Z0-9]{6,24}$/i.test(value))return value.toUpperCase();
+  if(/^[A-Z][0-9]{4}[A-Z][0-9]{4}$/i.test(value))return value.toUpperCase();
   try{
    const url=new URL(value);
    if(!["http:","https:"].includes(url.protocol)||!["carte.sencsu.sn","scancarte.sunucsu.sn"].includes(url.hostname.toLowerCase())||url.username||url.password||url.port)return null;
    const code=url.searchParams.get("code")||"";
-   return /^[A-Z0-9]{6,24}$/i.test(code)?code.toUpperCase():null;
+   return /^[A-Z][0-9]{4}[A-Z][0-9]{4}$/i.test(code)?code.toUpperCase():null;
   }catch(_){return null}
  }
  function status(t){$("cmu-qr-status").textContent=t}
