@@ -192,9 +192,10 @@ const DEFAULT_PRESTATIONS=[...new Set([
   "Bulletin d'examen radio","Cardiologie","Bulletin d'exploration cardiaque","Gynécologie","Kinésithérapie","Neurologie","ORL","Psychiatrie","SAU","Gastro-entérologie","Néphrologie",
   "Rhumatologie","Chirurgie générale","Médecine","Autre"
 ])].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
-const REQUIRED_PRESTATIONS=["Chirurgie cardiaque : prothèse valvulaire","Cardiologie interventionnelle","Pose de pacemaker","Coronarographie","Chirurgie plastique et esthétique","Ligature des trompes","Vasectomie","Traitement de l’infertilité / PMA","Radiothérapie","Pose de prothèse","Prothèse dentaire","Blanchiment dentaire","Orthodontie","Implant dentaire","Circoncision","Scanner (hors urgence)","Lunetterie","Consultation de tri","Planification familiale","Consultation prénatale","Consultation postnatale","Petite chirurgie","Césarienne","Échographie obstétricale","IRM","Scanner d’urgence","Prothèses et orthèses","Appareillage médical","Transport par ambulance","Mise en observation","Bilan préopératoire","Accouchement voie basse","Kinésithérapie","Bulletin d'exploration cardiaque","Bulletin d'exploration ophtalmologique","Dermatologie","Gynécologie","Neurologie","ORL","Services réanimation","Échographie doppler","Échographie cervicale","Échographie pelvienne","Échographie cervicale pelvienne","Fibroscopie simple","Fibroscopie sous anesthésie","Échographie abdominale","Échographie de l’arbre urinaire"];
+const REQUIRED_PRESTATIONS=["Chirurgie cardiaque : prothèse valvulaire","Cardiologie interventionnelle","Pose de pacemaker","Coronarographie","Chirurgie plastique et esthétique","Ligature des trompes","Vasectomie","Traitement de l’infertilité / PMA","Radiothérapie","Pose de prothèse","Prothèse dentaire","Blanchiment dentaire","Orthodontie","Implant dentaire","Circoncision","Scanner (hors urgence)","Lunetterie","Consultation de tri","Planification familiale","Consultation prénatale","Consultation postnatale","Petite chirurgie","Césarienne","Échographie obstétricale","IRM","Scanner d’urgence","Prothèses et orthèses","Appareillage médical","Transport par ambulance","Mise en observation","Bilan préopératoire","Accouchement voie basse","Kinésithérapie","Bulletin d'exploration cardiaque","Bulletin d'exploration ophtalmologique","Dermatologie","Gynécologie","Neurologie","ORL","Services réanimation","Échographie doppler","Échographie cervicale","Échographie pelvienne","Échographie cervicale pelvienne","Fibroscopie simple","Fibroscopie sous anesthésie","Échographie abdominale","Échographie de l’arbre urinaire","Neurochirurgie","Mammographie","ECG","ETT","MAPA"];
 const PRESTATION_SUBGROUPS={
   "Cardiologie":["Bulletin d'exploration cardiaque"],
+  "Bulletin d'exploration cardiaque":["ECG","ETT","MAPA"],
   "Optique":["Bulletin d'exploration ophtalmologique"]
 };
 let PRESTATIONS=JSON.parse(localStorage.getItem("cmu_prestations")||"null")||DEFAULT_PRESTATIONS.slice();
@@ -343,7 +344,8 @@ function renderPrestationChoices(){
   grid.innerHTML="";
   const childToParent={};
   Object.entries(PRESTATION_SUBGROUPS).forEach(([parent,children])=>children.forEach(c=>childToParent[c]=parent));
-  const topLevel=[...new Set(PRESTATIONS)].sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
+  const cardiacChildren=PRESTATION_SUBGROUPS["Bulletin d'exploration cardiaque"];
+  const topLevel=[...new Set(PRESTATIONS)].filter(p=>!cardiacChildren.includes(p)||!PRESTATIONS.includes("Bulletin d'exploration cardiaque")).sort((a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"}));
   function addChoice(p,isSubgroup=false,parent=""){
     if(!PRESTATIONS.includes(p))return;
     const d=document.createElement("div");
@@ -368,6 +370,7 @@ function renderPrestationChoices(){
       grid.appendChild(heading);previousLetter=letter;
     }
     addChoice(p,false,childToParent[p]||"");
+    if(p==="Bulletin d'exploration cardiaque")cardiacChildren.forEach(c=>addChoice(c,true,p));
   });
   updateCareGuide();
 }
