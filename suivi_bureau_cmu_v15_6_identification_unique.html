@@ -880,6 +880,7 @@ async function runCardOCR(file,statusEl,onResult,box,source){
       const candidates=results.map(parseCardFields).sort((x,y)=>scoreFields(y)-scoreFields(x));
       best=candidates[0]||best;
     }
+    if(box&&box.dataset.photo!==source)return;
     if(source&&!(best.numero&&best.nom&&best.prenom)){
       let bestScore=scoreFields(best),bestPhoto=source;
       for(const angle of [90,270,180]){
@@ -891,9 +892,9 @@ async function runCardOCR(file,statusEl,onResult,box,source){
         if(scoreFields(candidate)>bestScore){best=candidate;bestScore=scoreFields(candidate);bestPhoto=rotated;}
         if(best.numero&&best.nom&&best.prenom)break;
       }
-      if(box&&box.dataset.photo===source&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
+      if(box&&box.dataset.photo!==source)return;
+      if(box&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
     }
-    if(box&&box.dataset.photo!==source&&box.dataset.photo!==undefined&&!(best.numero&&best.nom&&best.prenom)){statusEl.textContent="Vérifiez la carte.";return;}
     onResult(best,results);
     statusEl.textContent=(best.nom||best.prenom||best.numero)?"✓ Carte lue. Vérifiez les informations.":"Carte non reconnue. Rapprochez et cadrez bien la carte.";
   }catch(e){console.error("OCR carte",e);statusEl.textContent="Lecture automatique indisponible. Vérifiez la connexion puis réessayez.";toast("OCR indisponible : réessayez après actualisation","error");}
