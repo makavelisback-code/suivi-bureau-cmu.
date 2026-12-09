@@ -250,7 +250,11 @@ function name(a){return [a.prenom,a.nom].filter(Boolean).join(" ")||"Sans nom"} 
 function toast(x,type="success"){let t=document.getElementById("toast");t.textContent=x;t.classList.remove("success","error");t.classList.add("show",type);clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show","success","error"),2200)}
 function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 function passageLocalDay(p){const d=new Date(p.date);if(Number.isNaN(d.getTime()))return String(p.date||"").slice(0,10);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
-function persistPhoto(file,box){let r=new FileReader();r.onload=e=>{box.innerHTML="<img src='"+e.target.result+"'>";box.dataset.photo=e.target.result};r.readAsDataURL(file)}
+function rotateCardImage(source,angle=0){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas"),scale=Math.min(1,1800/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale);c.width=angle%180?h:w;c.height=angle%180?w:h;const ctx=c.getContext("2d");ctx.translate(c.width/2,c.height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);resolve(c.toDataURL("image/jpeg",.92))};img.onerror=reject;img.src=source})}
+function showCardPhoto(box,source){box.replaceChildren();const img=document.createElement("img");img.src=source;img.alt="Carte adhérent";img.style.objectFit="contain";box.appendChild(img);box.dataset.photo=source;}
+function persistPhoto(file,box){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{showCardPhoto(box,r.result);resolve(r.result)};r.onerror=reject;r.readAsDataURL(file)})}
+function addCardRotationControl(box){if(!box||document.getElementById(box.id+"-rotate"))return;const b=document.createElement("button");b.type="button";b.id=box.id+"-rotate";b.className="btn-photo";b.textContent="↻ Tourner la carte";b.onclick=async()=>{const source=box.dataset.photo;if(!source)return;try{const rotated=await rotateCardImage(source,90);if(box.dataset.photo===source)showCardPhoto(box,rotated)}catch(e){toast("Rotation impossible","error")}};box.after(b);}
+["passage-photo-box","new-photo-box"].forEach(id=>addCardRotationControl(document.getElementById(id)));
 function addLongPress(el,onLong,onTap){
   let timer=null,longDone=false,startX=0,startY=0;
   const cancel=()=>{if(timer){clearTimeout(timer);timer=null}el.classList.remove("longpress")};
@@ -850,7 +854,7 @@ document.getElementById("btn-lg-apply").onclick=()=>{
   const file=e.target.files[0];if(file)await runDocumentOCR(file);e.target.value="";
 }));
 
-async function runCardOCR(file,statusEl,onResult){
+async function runCardOCR(file,statusEl,onResult,box,source){
   if(!file)return;
   statusEl.textContent="Optimisation de la photo…";
   try{
@@ -876,6 +880,21 @@ async function runCardOCR(file,statusEl,onResult){
       const candidates=results.map(parseCardFields).sort((x,y)=>scoreFields(y)-scoreFields(x));
       best=candidates[0]||best;
     }
+    if(box&&box.dataset.photo!==source)return;
+    if(source&&!(best.numero&&best.nom&&best.prenom)){
+      let bestScore=scoreFields(best),bestPhoto=source;
+      for(const angle of [90,270,180]){
+        statusEl.textContent="Redressement de la carte…";
+        const rotated=await rotateCardImage(source,angle);
+        const rr=await Tesseract.recognize(rotated,"fra",{config:{tessedit_pageseg_mode:"6"}});
+        const candidate=parseCardFields(rr.data.text||"");
+        results.push(rr.data.text||"");
+        if(scoreFields(candidate)>bestScore){best=candidate;bestScore=scoreFields(candidate);bestPhoto=rotated;}
+        if(best.numero&&best.nom&&best.prenom)break;
+      }
+      if(box&&box.dataset.photo!==source)return;
+      if(box&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
+    }
     onResult(best,results);
     statusEl.textContent=(best.nom||best.prenom||best.numero)?"✓ Carte lue. Vérifiez les informations.":"Carte non reconnue. Rapprochez et cadrez bien la carte.";
   }catch(e){console.error("OCR carte",e);statusEl.textContent="Lecture automatique indisponible. Vérifiez la connexion puis réessayez.";toast("OCR indisponible : réessayez après actualisation","error");}
@@ -897,15 +916,12 @@ function registrationVariants(raw){
   return vars;
 }
 function fixNumberOCR(s){
-  const raw=String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!raw)return"";
-  const vars=registrationVariants(raw);
-  // Priorité absolue à une immatriculation déjà connue : corrige automatiquement
-  // les confusions visuelles I/1/L, 5/S et O/0 sans inventer un nouveau dossier.
-  const exactKnown=vars.map(v=>adherents.find(a=>normNumero(a.numero)===v)).find(Boolean);
-  if(exactKnown)return normNumero(exactKnown.numero);
-  // Sans dossier connu, conserver la lecture brute : l'utilisateur la vérifie,
-  // et l'alerte de proximité protège contre une création erronée.
-  return raw;
+ const raw=String(s||"").trim().toUpperCase().replace(/[\s._-]/g,"");
+ if(raw.length!==10)return "";
+ const digits={O:"0",I:"1",L:"1",S:"5",B:"8",Z:"2",G:"6"};
+ const letters={"0":"O","2":"Z","5":"S","8":"B","6":"G"};
+ const corrected=Array.from(raw,(c,i)=>i===0||i===5?(letters[c]||c):(digits[c]||c)).join("");
+ return /^[A-Z][0-9]{4}[A-Z][0-9]{4}$/.test(corrected)?corrected:"";
 }
 function parseCardFields(raw){
   const text=cleanOCR(raw), lines=text.split(/\n+/).map(normalizeOcrLine).filter(Boolean);
@@ -987,14 +1003,14 @@ function fillAdherentFields(fields){
   if(fields.nom)document.getElementById("new-nom").value=fields.nom;
   if(fields.numero)document.getElementById("new-numero").value=fields.numero;
 }
-async function processCardPhoto(file){if(!file)return;persistPhoto(file,document.getElementById("passage-photo-box"));await runCardOCR(file,document.getElementById("ocr-status"),fillPassageFields)}
+async function processCardPhoto(file){if(!file)return;const box=document.getElementById("passage-photo-box");const source=await persistPhoto(file,box);await runCardOCR(file,document.getElementById("ocr-status"),fillPassageFields,box,source)}
 ["passage-photo-input","passage-gallery-input"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{processCardPhoto(e.target.files[0]);e.target.value=""}));
 
 ["new-photo-input","new-gallery-input"].forEach(id=>document.getElementById(id).addEventListener("change",async e=>{
   const file=e.target.files[0];if(!file)return;
-  const box=document.getElementById("new-photo-box");persistPhoto(file,box);
+  const box=document.getElementById("new-photo-box");const source=await persistPhoto(file,box);
   let status=document.getElementById("new-ocr-status");if(!status){status=document.createElement("p");status.id="new-ocr-status";status.className="ocr-status";box.parentElement.parentElement.after(status)}
-  await runCardOCR(file,status,fillAdherentFields);e.target.value="";
+  await runCardOCR(file,status,fillAdherentFields,box,source);e.target.value="";
 }));
 let editingAdherentId=null;
 function refreshNewAge(){
@@ -1766,12 +1782,12 @@ cloud.auth.getSession().then(({data})=>{if(data.session&&!cmuPasswordSetupPendin
  let stream=null,active=false;
  function parseCode(raw){
   const value=String(raw||"").trim();
-  if(/^[A-Z0-9]{6,24}$/i.test(value))return value.toUpperCase();
+  if(/^[A-Z][0-9]{4}[A-Z][0-9]{4}$/i.test(value))return value.toUpperCase();
   try{
    const url=new URL(value);
    if(!["http:","https:"].includes(url.protocol)||!["carte.sencsu.sn","scancarte.sunucsu.sn"].includes(url.hostname.toLowerCase())||url.username||url.password||url.port)return null;
    const code=url.searchParams.get("code")||"";
-   return /^[A-Z0-9]{6,24}$/i.test(code)?code.toUpperCase():null;
+   return /^[A-Z][0-9]{4}[A-Z][0-9]{4}$/i.test(code)?code.toUpperCase():null;
   }catch(_){return null}
  }
  function status(t){$("cmu-qr-status").textContent=t}
