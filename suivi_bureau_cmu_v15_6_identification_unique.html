@@ -858,6 +858,19 @@ document.getElementById("btn-lg-apply").onclick=()=>{
   const file=e.target.files[0];if(file)await runDocumentOCR(file);e.target.value="";
 }));
 
+async function readRegistrationDetail(source,angle,statusEl){
+ const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=source});
+ const scale=Math.min(1,3200/Math.max(img.width,img.height)),w=Math.round(img.width*scale),h=Math.round(img.height*scale);
+ const c=document.createElement("canvas");c.width=angle%180?h:w;c.height=angle%180?w:h;
+ const ctx=c.getContext("2d");ctx.translate(c.width/2,c.height/2);ctx.rotate(angle*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);
+ statusEl.textContent="Recherche précise du numéro d’immatriculation…";
+ const worker=await Tesseract.createWorker({logger:m=>{if(m.status==="recognizing text")statusEl.textContent="Lecture précise du numéro : "+Math.round(m.progress*100)+" %"}});
+ try{
+ await worker.loadLanguage("fra");await worker.initialize("fra");await worker.setParameters({tessedit_pageseg_mode:"11",preserve_interword_spaces:"1"});
+ const r=await worker.recognize(c);
+ return parseCardFields(r.data.text||"");
+ }finally{await worker.terminate()}
+}
 async function runCardOCR(file,statusEl,onResult,box,source){
   if(!file)return;
   statusEl.textContent="Optimisation de la photo…";
@@ -886,15 +899,24 @@ async function runCardOCR(file,statusEl,onResult,box,source){
     }
     if(box&&box.dataset.photo!==source)return;
     if(source&&!(best.numero&&best.nom&&best.prenom)){
-      let bestScore=scoreFields(best),bestPhoto=source;
+      let bestScore=scoreFields(best),bestPhoto=source,bestAngle=0;
       for(const angle of [90,270,180]){
         statusEl.textContent="Redressement de la carte…";
         const rotated=await rotateCardImage(source,angle);
         const rr=await Tesseract.recognize(rotated,"fra",{config:{tessedit_pageseg_mode:"6"}});
         const candidate=parseCardFields(rr.data.text||"");
         results.push(rr.data.text||"");
-        if(scoreFields(candidate)>bestScore){best=candidate;bestScore=scoreFields(candidate);bestPhoto=rotated;}
+        if(scoreFields(candidate)>bestScore){best=candidate;bestScore=scoreFields(candidate);bestPhoto=rotated;bestAngle=angle;}
         if(best.numero&&best.nom&&best.prenom)break;
+      }
+      if(box&&box.dataset.photo!==source)return;
+      if(!best.numero){
+        try{
+          const detail=await readRegistrationDetail(source,bestAngle,statusEl);
+          if(box&&box.dataset.photo!==source)return;
+          const sameName=(!best.nom||!detail.nom||best.nom===detail.nom)&&(!best.prenom||!detail.prenom||best.prenom===detail.prenom);
+          if(detail.numero&&sameName)best={...best,numero:detail.numero};
+        }catch(e){console.warn("Lecture détaillée indisponible",e);}
       }
       if(box&&box.dataset.photo!==source)return;
       if(box&&bestPhoto!==source)showCardPhoto(box,bestPhoto);
