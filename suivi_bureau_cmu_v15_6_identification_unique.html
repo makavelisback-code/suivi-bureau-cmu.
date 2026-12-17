@@ -850,7 +850,7 @@ document.getElementById("btn-ocr-learn").onclick=()=>{
 document.getElementById("btn-bon-open").onclick=()=>{selectCat("pharmacie");document.getElementById("pharma-block").scrollIntoView({behavior:"smooth",block:"start"})};
 document.getElementById("btn-lg-apply").onclick=()=>{
   const v=id=>document.getElementById(id)?.value.trim()||"",n=v("lg-name").split(/\s+/);
-  document.getElementById("f-prenom").value=n.length>1?n.slice(0,-1).join(" "):"";document.getElementById("f-nom").value=n.length?n[n.length-1]:"";document.getElementById("f-numero").value=v("lg-numero");
+  document.getElementById("f-prenom").value=n.length>1?n.slice(0,-1).join(" "):"";document.getElementById("f-nom").value=n.length?n[n.length-1]:"";document.getElementById("f-numero").value=v("lg-numero");refreshPassageIdentity();
   const g=v("lg-gender");if(g)selectGender(g);const it=v("lg-insurance");if(it)selectInsurance(it);selectCat("soins");
   const p=findPrestationFromDocument(v("lg-motif"));if(p){selected.add(p);document.querySelectorAll(".cb-chip").forEach(x=>x.classList.toggle("selected",selected.has(x.dataset.prestation)))}updateMonthlyStatus();toast("✓ Lettre de garantie reportée dans le passage")
 };
@@ -1044,7 +1044,7 @@ function fillPassageFields(fields){
 function fillAdherentFields(fields){
   if(fields.prenom)document.getElementById("new-prenom").value=fields.prenom;
   if(fields.nom)document.getElementById("new-nom").value=fields.nom;
-  if(fields.numero)document.getElementById("new-numero").value=fields.numero;
+  if(fields.numero){document.getElementById("new-numero").value=fields.numero;refreshNewIdentity();}
 }
 async function processCardPhoto(file){if(!file)return;const box=document.getElementById("passage-photo-box");const source=await persistPhoto(file,box);await runCardOCR(file,document.getElementById("ocr-status"),fillPassageFields,box,source)}
 ["passage-photo-input","passage-gallery-input"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{processCardPhoto(e.target.files[0]);e.target.value=""}));
@@ -1068,6 +1068,13 @@ function refreshNewAge(){
  if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))age--;
  out.textContent=age+" an"+(age>1?"s":"");
 }
+function refreshNewIdentity(){
+ const a=findAdherentByIdentity({numero:f("new-numero")});
+ document.getElementById("new-birth").value=a?.birthDate||"";
+ document.getElementById("new-telephone").value=a?.telephone||"";
+ refreshNewAge();
+}
+document.getElementById("new-numero").addEventListener("input",refreshNewIdentity);
 document.getElementById("new-birth").addEventListener("input",refreshNewAge);
 function resetAdherentDialog(){
   editingAdherentId=null;
@@ -1105,7 +1112,7 @@ function correctIdentityFromPassage(){
   document.getElementById("f-prenom").value=a.prenom;
   document.getElementById("f-nom").value=a.nom;
   document.getElementById("f-numero").value=a.numero;
-  render();
+  refreshPassageIdentity();render();
   alert("Corrections enregistrées. Aucun nouveau passage créé.");
  }catch(err){console.error("Correction identité",err);alert("Impossible de corriger le dossier : "+(err.message||err))}
 }
@@ -1151,7 +1158,7 @@ document.getElementById("btn-confirm-add-adherent").onclick=()=>{
   const photo=document.getElementById("new-photo-box").dataset.photo||"";
   if(editingAdherentId){
     const a=adherents.find(x=>x.id===editingAdherentId);if(!a)return;
-    Object.assign(a,{prenom:p,nom:n,numero:f("new-numero"),telephone:f("new-telephone"),birthDate:f("new-birth"),gender:ng,insuranceType:ni,photo});
+    Object.assign(a,{prenom:p,nom:n,numero:f("new-numero"),telephone:f("new-telephone"),birthDate:f("new-birth")||a.birthDate||"",gender:ng,insuranceType:ni,photo});
     const updatedId=editingAdherentId;
     save();document.getElementById("dlg-add-adherent").close();
     const os=document.getElementById("new-ocr-status");if(os)os.remove();
@@ -1174,6 +1181,7 @@ function loadAdherentToPassage(id){
   document.getElementById("f-nom").value=a.nom||"";
   document.getElementById("f-numero").value=a.numero||"";
   document.getElementById("f-telephone").value=a.telephone||"";
+  document.getElementById("f-birth").value=a.birthDate||"";refreshPassageAge();
   selectGender(a.gender||null);
   selectInsurance(a.insuranceType||null);
 
@@ -1742,6 +1750,7 @@ async function cloudPull(){
   const freshA=pendingSet(PENDING_A_KEY),freshP=pendingSet(PENDING_P_KEY);
   const current=localSnapshot();
   adherents=mergeById(remoteA,current.a,freshA);passages=mergeById(remoteP,current.p,freshP);
+  const currentPatient=getCurrentAdherent();if(currentPatient?.birthDate&&!f("f-birth")){document.getElementById("f-birth").value=currentPatient.birthDate;refreshPassageAge();}
   safeLocalJSON("cmu_adherents",adherents,lightAdherents);safeLocalJSON("cmu_passages",passages);render();cloudState("Données reçues ✓");
  }catch(e){cloudState(cloudErrorText("Erreur réception Supabase",e)+" — données locales conservées",15000)}
  finally{cloudBusy=false;if(cloudPushQueued){cloudPushQueued=false;setTimeout(cloudPush,80)}else if(cloudPullQueued){cloudPullQueued=false;setTimeout(cloudPull,120)}}
